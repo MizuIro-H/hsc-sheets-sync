@@ -1,0 +1,44 @@
+name: Update HSC2S8E schedule styles
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "实际更新比分对应的普通单元格样式（关闭时仅检查）"
+        type: boolean
+        default: false
+        required: false
+  schedule:
+    - cron: "7,37 * * * *"
+
+jobs:
+  schedule-style:
+    if: github.event_name == 'workflow_dispatch' || vars.HSC_STYLE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: hsc2s8e-schedule-style
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Maintain schedule presentation
+        env:
+          TENCENT_DOCS_TOKEN: ${{ secrets.TENCENT_DOCS_TOKEN }}
+          HSC_STYLE_FILE_URL: ${{ vars.HSC_STYLE_FILE_URL }}
+          HSC_STYLE_SHEET_ID: ${{ vars.HSC_STYLE_SHEET_ID }}
+          APPLY_STYLE: ${{ github.event_name == 'schedule' || inputs.apply }}
+        run: |
+          if [ "$APPLY_STYLE" = "true" ]; then
+            python style_hsc_schedule.py --apply
+          else
+            python style_hsc_schedule.py
+          fi
