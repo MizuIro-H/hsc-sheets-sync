@@ -1,5 +1,7 @@
 # HSC Sheets Sync (Google Sheets → 腾讯文档单向回传)
 
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+
 基于 **GitHub Actions (Public 仓库)** 与 **腾讯文档官方 HTTP MCP (`sheet-mcp`)** 实现的纯云端零成本单向同步工具。
 
 ## 核心特点
